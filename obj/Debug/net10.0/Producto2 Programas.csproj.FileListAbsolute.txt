@@ -1,0 +1,28 @@
+Q:\Ing. Desarrollo y Gestion de Software\9no cuatrimestre\Desarrollo Web Integral\Producto2 Programas\bin\Debug\net10.0\appsettings.Development.json
+Q:\Ing. Desarrollo y Gestion de Software\9no cuatrimestre\Desarrollo Web Integral\Producto2 Programas\bin\Debug\net10.0\appsettings.json
+Q:\Ing. Desarrollo y Gestion de Software\9no cuatrimestre\Desarrollo Web Integral\Producto2 Programas\bin\Debug\net10.0\Producto2 Programas.staticwebassets.endpoints.json
+Q:\Ing. Desarrollo y Gestion de Software\9no cuatrimestre\Desarrollo Web Integral\Producto2 Programas\bin\Debug\net10.0\Producto2 Programas.exe
+Q:\Ing. Desarrollo y Gestion de Software\9no cuatrimestre\Desarrollo Web Integral\Producto2 Programas\bin\Debug\net10.0\Producto2 Programas.deps.json
+Q:\Ing. Desarrollo y Gestion de Software\9no cuatrimestre\Desarrollo Web Integral\Producto2 Programas\bin\Debug\net10.0\Producto2 Programas.runtimeconfig.json
+Q:\Ing. Desarrollo y Gestion de Software\9no cuatrimestre\Desarrollo Web Integral\Producto2 Programas\bin\Debug\net10.0\Producto2 Programas.dll
+Q:\Ing. Desarrollo y Gestion de Software\9no cuatrimestre\Desarrollo Web Integral\Producto2 Programas\bin\Debug\net10.0\Producto2 Programas.pdb
+Q:\Ing. Desarrollo y Gestion de Software\9no cuatrimestre\Desarrollo Web Integral\Producto2 Programas\obj\Debug\net10.0\rpswa.dswa.cache.json
+Q:\Ing. Desarrollo y Gestion de Software\9no cuatrimestre\Desarrollo Web Integral\Producto2 Programas\obj\Debug\net10.0\Producto2 Programas.GeneratedMSBuildEditorConfig.editorconfig
+Q:\Ing. Desarrollo y Gestion de Software\9no cuatrimestre\Desarrollo Web Integral\Producto2 Programas\obj\Debug\net10.0\Producto2 Programas.AssemblyInfoInputs.cache
+Q:\Ing. Desarrollo y Gestion de Software\9no cuatrimestre\Desarrollo Web Integral\Producto2 Programas\obj\Debug\net10.0\Producto2 Programas.AssemblyInfo.cs
+Q:\Ing. Desarrollo y Gestion de Software\9no cuatrimestre\Desarrollo Web Integral\Producto2 Programas\obj\Debug\net10.0\Producto2 Programas.csproj.CoreCompileInputs.cache
+Q:\Ing. Desarrollo y Gestion de Software\9no cuatrimestre\Desarrollo Web Integral\Producto2 Programas\obj\Debug\net10.0\Producto2 Programas.MvcApplicationPartsAssemblyInfo.cache
+Q:\Ing. Desarrollo y Gestion de Software\9no cuatrimestre\Desarrollo Web Integral\Producto2 Programas\obj\Debug\net10.0\rjimswa.dswa.cache.json
+Q:\Ing. Desarrollo y Gestion de Software\9no cuatrimestre\Desarrollo Web Integral\Producto2 Programas\obj\Debug\net10.0\rjsmrazor.dswa.cache.json
+Q:\Ing. Desarrollo y Gestion de Software\9no cuatrimestre\Desarrollo Web Integral\Producto2 Programas\obj\Debug\net10.0\rjsmcshtml.dswa.cache.json
+Q:\Ing. Desarrollo y Gestion de Software\9no cuatrimestre\Desarrollo Web Integral\Producto2 Programas\obj\Debug\net10.0\scopedcss\bundle\Producto2 Programas.styles.css
+Q:\Ing. Desarrollo y Gestion de Software\9no cuatrimestre\Desarrollo Web Integral\Producto2 Programas\obj\Debug\net10.0\staticwebassets.build.json
+Q:\Ing. Desarrollo y Gestion de Software\9no cuatrimestre\Desarrollo Web Integral\Producto2 Programas\obj\Debug\net10.0\staticwebassets.build.json.cache
+Q:\Ing. Desarrollo y Gestion de Software\9no cuatrimestre\Desarrollo Web Integral\Producto2 Programas\obj\Debug\net10.0\staticwebassets.development.json
+Q:\Ing. Desarrollo y Gestion de Software\9no cuatrimestre\Desarrollo Web Integral\Producto2 Programas\obj\Debug\net10.0\staticwebassets.build.endpoints.json
+Q:\Ing. Desarrollo y Gestion de Software\9no cuatrimestre\Desarrollo Web Integral\Producto2 Programas\obj\Debug\net10.0\swae.build.ex.cache
+Q:\Ing. Desarrollo y Gestion de Software\9no cuatrimestre\Desarrollo Web Integral\Producto2 Programas\obj\Debug\net10.0\Producto2 Programas.dll
+Q:\Ing. Desarrollo y Gestion de Software\9no cuatrimestre\Desarrollo Web Integral\Producto2 Programas\obj\Debug\net10.0\refint\Producto2 Programas.dll
+Q:\Ing. Desarrollo y Gestion de Software\9no cuatrimestre\Desarrollo Web Integral\Producto2 Programas\obj\Debug\net10.0\Producto2 Programas.pdb
+Q:\Ing. Desarrollo y Gestion de Software\9no cuatrimestre\Desarrollo Web Integral\Producto2 Programas\obj\Debug\net10.0\Producto2 Programas.genruntimeconfig.cache
+Q:\Ing. Desarrollo y Gestion de Software\9no cuatrimestre\Desarrollo Web Integral\Producto2 Programas\obj\Debug\net10.0\ref\Producto2 Programas.dll
