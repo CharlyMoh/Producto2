@@ -1,66 +1,83 @@
-using System.Text.Json;
-using System.Text.RegularExpressions;
-using System.Web;
-
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
-app.MapGet("/{numero}", async (string numero) =>
+app.MapGet("/{numero}", (string numero) =>
 {
-    // Estructuración del SOAP Envelope
-    var soapEnvelope = $@"<?xml version=""1.0"" encoding=""utf-8""?>
-<soap:Envelope xmlns:soap=""http://schemas.xmlsoap.org/soap/envelope/"">
-  <soap:Body>
-    <NumberToWords xmlns=""http://www.dataaccess.com/webservicesserver/"">
-      <ubiNum>{numero}</ubiNum>
-    </NumberToWords>
-  </soap:Body>
-</soap:Envelope>";
-
-    using var client = new HttpClient();
-
-    // Configuración explícita de la petición HTTP POST para evitar bloqueos del servidor remoto
-    var requestSoap = new HttpRequestMessage(HttpMethod.Post, "https://www.dataaccess.com/webservicesserver/NumberConversion.wso");
-    requestSoap.Content = new StringContent(soapEnvelope, System.Text.Encoding.UTF8, "text/xml");
-    requestSoap.Headers.Add("User-Agent", "Mozilla/5.0 (.NET 10 Web Application)");
-
-    try
+    if (!long.TryParse(numero, out long num) || num < 0)
     {
-        // 1. EJECUCIÓN Y PARSEO DEL SERVICIO SOAP
-        var responseSoap = await client.SendAsync(requestSoap);
-        var xml = await responseSoap.Content.ReadAsStringAsync();
-
-        var match = Regex.Match(xml, @"<(?:\w+:)?NumberToWordsResult>([\s\S]*?)<\/(?:\w+:)?NumberToWordsResult>");
-        var resultadoIngles = match.Success ? match.Groups[1].Value.Trim() : null;
-
-        if (string.IsNullOrEmpty(resultadoIngles))
-        {
-            return Results.Text("Error: No se pudo mapear la respuesta del servicio SOAP remoto.", "text/plain", System.Text.Encoding.UTF8);
-        }
-
-        // 2. TRADUCCIÓN MEDIANTE API PÚBLICA (Mapeo nativo con System.Text.Json)
-        var urlTraductor = $"https://api.mymemory.translated.net/get?q={HttpUtility.UrlEncode(resultadoIngles)}&langpair=en|es";
-
-        var requestTranslation = new HttpRequestMessage(HttpMethod.Get, urlTraductor);
-        requestTranslation.Headers.Add("User-Agent", "Mozilla/5.0 (.NET 10 Web Application)");
-
-        var responseTranslation = await client.SendAsync(requestTranslation);
-        var jsonResponse = await responseTranslation.Content.ReadAsStringAsync();
-
-        // Parseo dinámico del JSON sin necesidad de declarar clases/modelos pesados
-        using var jsonDoc = JsonDocument.Parse(jsonResponse);
-        var resultadoEspanol = jsonDoc.RootElement
-            .GetProperty("responseData")
-            .GetProperty("translatedText")
-            .GetString()?.ToLower() ?? "error en la traducción";
-
-        // Respuesta final estructurada en texto plano al navegador
-        return Results.Text($"Número solicitado: {numero}\nResultado SOAP (EN): {resultadoIngles}\nResultado Traducido (ES): {resultadoEspanol}", "text/plain", System.Text.Encoding.UTF8);
+        return Results.Text("Error: Por favor proporciona un número entero positivo válido en la URL.", "text/plain", System.Text.Encoding.UTF8);
     }
-    catch (Exception ex)
-    {
-        return Results.Text($"Error en el pipeline de infraestructura: {ex.Message}", "text/plain");
-    }
+
+    // Ejecución del algoritmo de conversión nativa
+    string resultadoLetras = NumeroALetras(num);
+
+    // Respuesta directa al navegador en texto plano
+    return Results.Text($"Número solicitado: {numero}\nConvertido a letras (ES): {resultadoLetras}", "text/plain", System.Text.Encoding.UTF8);
 });
 
 app.Run();
+
+// Algoritmo nativo en C# para conversión de números a letras en español
+string NumeroALetras(long n)
+{
+    if (n == 0) return "cero";
+
+    string[] unidades = { "", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve" };
+    string[] decenas = { "", "diez", "veinte", "treinta", "cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa" };
+    string[] centenas = { "", "cien", "doscientos", "trescientos", "cuatrocientos", "quinientos", "seiscientos", "setecientos", "ochocientos", "novecientos" };
+
+    if (n < 10) return unidades[n];
+
+    // Casos especiales entre 11 y 19
+    if (n > 10 && n < 20)
+    {
+        return n switch
+        {
+            11 => "once",
+            12 => "doce",
+            13 => "trece",
+            14 => "catorce",
+            15 => "quince",
+            16 => "dieciséis",
+            17 => "diecisiete",
+            18 => "dieciocho",
+            19 => "diecinueve",
+            _ => ""
+        };
+    }
+
+    // Casos especiales de los veintes (21-29)
+    if (n >= 20 && n < 30)
+    {
+        if (n == 20) return "veinte";
+        return $"veintidós" switch { _ when n == 22 => "veintidós", _ when n == 23 => "veintitrés", _ when n == 26 => "veintiséis", _ => $"veinti{unidades[n % 10]}" };
+    }
+
+    // Decenas genéricas (30-99)
+    if (n < 100)
+    {
+        long u = n % 10;
+        long d = n / 10;
+        return u == 0 ? decenas[d] : $"{decenas[d]} y {unidades[u]}";
+    }
+
+    // Centenas (100-999)
+    if (n < 1000)
+    {
+        long resto = n % 100;
+        long c = n / 100;
+        if (c == 1 && resto > 0) return $"ciento {NumeroALetras(resto)}";
+        return resto == 0 ? centenas[c] : $"{centenas[c]} {NumeroALetras(resto)}";
+    }
+
+    // Millares (1,000 - 999,999)
+    if (n < 1000000)
+    {
+        long resto = n % 1000;
+        long m = n / 1000;
+        string prefijoMil = m == 1 ? "mil" : $"{NumeroALetras(m)} mil";
+        return resto == 0 ? prefijoMil : $"{prefijoMil} {NumeroALetras(resto)}";
+    }
+
+    return "Número fuera de rango (Soporta hasta 999,999)";
+}
