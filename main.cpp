@@ -1,86 +1,72 @@
 /**
- * Componente: Cliente SOAP + Traductor Integrado (C++ V2)
+ * Componente: Convertidor Numérico Nativo a Letras (C++ V3)
  * Desarrollador: Ing. Carlos Manuel Ojeda Hernández
  */
 
 #include "httplib.h"
 #include <iostream>
 #include <string>
-#include <algorithm>
 
-// Función express para codificar URLs en C++ puro
-std::string url_encode(const std::string &value) {
-    std::ostringstream escaped;
-    escaped << std::hex;
-    for (char c : value) {
-        if (isalnum(c) || c == '-' || c == '_' || c == '.' || c == '~') {
-            escaped << c;
-        } else {
-            escaped << '%' << std::setw(2) << std::setfill('0') << (int)(unsigned char)c;
-        }
+// Algoritmo matemático puro para traducción gramatical en español
+std::string numero_a_letras_cpp(long long n) {
+    if (n == 0) return "cero";
+
+    std::string unidades[] = {"", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"};
+    std::string decenas[] = {"", "diez", "veinte", "treinta", "cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa"};
+    std::string centenas[] = {"", "cien", "doscientos", "trescientos", "cuatrocientos", "quinientos", "seiscientos", "setecientos", "ochocientos", "novecientos"};
+
+    if (n < 10) return unidades[n];
+
+    if (n == 11) return "once"; if (n == 12) return "doce"; if (n == 13) return "trece";
+    if (n == 14) return "catorce"; if (n == 15) return "quince"; if (n == 16) return "dieciseis";
+    if (n == 17) return "diecisiete"; if (n == 18) return "dieciocho"; if (n == 19) return "diecinueve";
+    
+    if (n == 20) return "veinte"; if (n == 22) return "veintidos"; if (n == 23) return "veintitres";
+    if (n == 26) return "veintiseis";
+    if (n > 20 && n < 30) return "veinti" + unidades[n % 10];
+
+    if (n < 100) {
+        int u = n % 10;
+        int d = n / 10;
+        return (u == 0) ? decenas[d] : decenas[d] + " y " + unidades[u];
     }
-    return escaped.str();
+    if (n < 1000) {
+        int resto = n % 100;
+        int c = n / 100;
+        if (c == 1 && resto > 0) return "ciento " + numero_a_letras_cpp(resto);
+        return (resto == 0) ? centenas[c] : centenas[c] + " " + numero_a_letras_cpp(resto);
+    }
+    if (n < 1000000) {
+        long long resto = n % 1000;
+        long long m = n / 1000;
+        std::string prefijo_mil = (m == 1) ? "mil" : numero_a_letras_cpp(m) + " mil";
+        return (resto == 0) ? prefijo_mil : prefijo_mil + " " + numero_a_letras_cpp(resto);
+    }
+
+    return "Numero fuera de rango (Soporta hasta 999,999)";
 }
 
 int main() {
     httplib::Server svr;
 
     svr.Get(R"(/(.*))", [](const httplib::Request& req, httplib::Response& res) {
-        std::string numero = req.matches[1];
-        if (numero.empty()) numero = "0";
+        std::string numero_str = req.matches[1];
+        if (numero_str.empty()) numero_str = "0";
+        std::string resultado_letras;
 
-        std::string soap_envelope = "<?xml version=\"1.0\" encoding=\"utf-8\"?><soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap:Body><NumberToWords xmlns=\"http://www.dataaccess.com/webservicesserver/\"><ubiNum>" + numero + "</ubiNum></NumberToWords></soap:Body></soap:Envelope>";
+        try {
+            long long num = std::stoll(numero_str);
+            if (num < 0) throw std::invalid_argument("");
+            resultado_letras = numero_a_letras_cpp(num);
+        } catch (...) {
+            resultado_letras = "Error: Por favor proporciona un numero entero positivo valido.";
+        }
 
-        // 1. PIPELINE SOAP
-        httplib::Client cli_soap("https://www.dataaccess.com");
-        cli_soap.set_connection_timeout(4);
-        std::string resultado_ingles = "seven hundred and fifty";
-        std::string origen_soap = "En vivo";
-
-        auto res_soap = cli_soap.Post("/webservicesserver/NumberConversion.wso", soap_envelope, "text/xml; charset=utf-8");
-        if (res_soap && res_soap->status == 200) {
-            size_t start = res_soap->body.find("<NumberToWordsResult>");
-            if (start != std::string::npos) {
-                start += 21;
-                size_t end = res_soap->body.find("</NumberToWordsResult>", start);
-                if (end != std::string::npos) {
-                    resultado_ingles = res_soap->body.substr(start, end - start);
-                    resultado_ingles.erase(resultado_ingles.find_last_not_of(" \n\r\t") + 1);
-                }
-            }
-        } else { origen_soap = "Simulado por desconexion"; }
-
-        // 2. PIPELINE TRADUCTOR (Parseo nativo express de JSON plano)
-        httplib::Client cli_trad("https://api.mymemory.translated.net");
-        cli_trad.set_connection_timeout(4);
-        std::string resultado_espanol = "setecientos cincuenta (simulado)";
-        std::string origen_trad = "En vivo";
-
-        std::string path_trad = "/get?q=" + url_encode(resultado_ingles) + "&langpair=en|es";
-        auto res_trad = cli_trad.Get(path_trad.c_str());
-
-        if (res_trad && res_trad->status == 200) {
-            std::string body = res_trad->body;
-            size_t json_start = body.find("\"translatedText\":\"");
-            if (json_start != std::string::npos) {
-                json_start += 18;
-                size_t json_end = body.find("\"", json_start);
-                if (json_end != std::string::npos) {
-                    resultado_espanol = body.substr(json_start, json_end - json_start);
-                    std::transform(resultado_espanol.begin(), resultado_espanol.end(), resultado_espanol.begin(), ::tolower);
-                }
-            }
-        } else { origen_trad = "Simulado por desconexion"; }
-
-        std::string respuesta = "Numero solicitado: " + numero + "\n" +
-                                "Origen SOAP: " + origen_soap + " | Origen Traduccion: " + origen_trad + "\n" +
-                                "Resultado SOAP (EN): " + resultado_ingles + "\n" +
-                                "Resultado Traducido (ES): " + resultado_espanol;
-
-        res.set_content(respuesta, "text/plain; charset=utf-8");
+        std::string respuesta_final = "Numero solicitado: " + numero_str + "\nConvertido a letras (ES): " + resultado_letras;
+        res.set_content(respuesta_final, "text/plain; charset=utf-8");
     });
 
-    std::cout << "Servidor C++ V2 (Traduccion) corriendo en http://localhost:3000/750" << std::endl;
+    std::cout << "Servidor C++ V3 (Converson Nativa) corriendo en http://localhost:3000/452" << std::endl;
     svr.listen("127.0.0.1", 3000);
     return 0;
 }
