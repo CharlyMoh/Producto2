@@ -1,0 +1,20 @@
+[package]
+name = "producto2_programas"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+ureq = "2.9"
+
+# Declaración explícita de los binarios del entregable
+[[bin]]
+name = "v1"
+path = "src/bin/v1.rs"
+
+[[bin]]
+name = "v2"
+path = "src/bin/v2.rs"
+
+[[bin]]
+name = "v3"
+path = "src/bin/v3.rs"
