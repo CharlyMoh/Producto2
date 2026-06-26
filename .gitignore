@@ -62,6 +62,7 @@ build/
 # ====================================================================
 target/
 **/*.rs.bk
+!src/bin/
 
 # ====================================================================
 # ECOSISTEMA C++ (COMPILADORES MSVC / GCC / CLANG)
@@ -86,3 +87,7 @@ vendor/bundle/
 blib/
 _build/
 pm_to_blib
+
+# Added by cargo
+
+/target
